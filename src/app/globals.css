@@ -78,6 +78,8 @@ button { cursor: pointer; }
   place-items: center;
 }
 .brand__logo svg { width: 20px; height: 20px; }
+.brand__logo--custom { background: transparent; overflow: hidden; }
+.brand__logo--custom svg, .brand__logo--custom img { width: 100%; height: 100%; object-fit: contain; display: block; }
 
 /* Workspace 2 columns */
 

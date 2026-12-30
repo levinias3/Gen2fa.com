@@ -1,0 +1,46 @@
+{
+  "siteName": "Genkey",
+  "logoText": "Genkey",
+  "logoSvg": "",
+  "faviconUrl": "",
+  "primaryColor": "#2e7cf6",
+  "seo": {
+    "metaTitle": "Genkey — Mã xác thực 2FA & QR otpauth",
+    "metaDescription": "Tạo mã xác thực một lần TOTP chuẩn RFC 6238 và mã QR để quét bằng điện thoại. Đơn giản, nhanh, chỉ trên thiết bị của bạn.",
+    "keywords": "2FA, TOTP, otpauth, QR code, xác thực hai yếu tố, Genkey, authenticator",
+    "canonicalUrl": "",
+    "ogTitle": "Genkey — Mã xác thực 2FA",
+    "ogDescription": "Sinh mã 2FA thật và QR otpauth:// cho ứng dụng xác thực trên điện thoại.",
+    "robots": "index, follow",
+    "googleSiteVerification": ""
+  },
+  "admin": {
+    "username": "admin",
+    "passwordHash": "5943a1bf1174efdc0adc7fed3e42a5ab:81319565a457b9ec9c2b6b32e8090e88ed165746c13d0e84f2afe86bb21fe8c88c6c787d127e4fa3100f6cd44a97dd67f8e543e283ff32d2c83170dcf237999a",
+    "passwordUpdatedAt": "2026-12-30T17:14:49.668Z"
+  },
+  "visitorLog": [
+    {
+      "id": "fbfa3afc-d4f7-4d42-9554-5bfcbc8fc897",
+      "time": "2026-12-30T17:15:29.594Z",
+      "path": "/",
+      "referrer": "",
+      "country": "VN",
+      "browser": "Khác",
+      "device": "Desktop",
+      "ipHash": "9a31f0510c616e67",
+      "isBot": false
+    },
+    {
+      "id": "a1ff9271-b065-4b3c-a846-4fcfe0f1626b",
+      "time": "2026-12-30T17:19:17.186Z",
+      "path": "/",
+      "referrer": "",
+      "country": "VN",
+      "browser": "Chrome",
+      "device": "Desktop",
+      "ipHash": "bcebc763c8c90ff0",
+      "isBot": false
+    }
+  ]
+}
