@@ -2,8 +2,8 @@
   "siteName": "VDM2FA",
   "qrIssuer": "VDM2FA.COM",
   "logoText": "VDM2FA",
-  "logoSvg": "",
-  "faviconUrl": "",
+  "logoSvg": "/api/uploads/logo-bcfd566ff2575b8d.png",
+  "faviconUrl": "/api/uploads/logo-bcfd566ff2575b8d.png",
   "primaryColor": "#2e7cf6",
   "seo": {
     "metaTitle": "VDM2FA — Mã xác thực 2FA & QR otpauth",
@@ -217,6 +217,50 @@
       "browser": "Chrome",
       "device": "Desktop",
       "ipHash": "a095033ac1358235",
+      "isBot": false
+    },
+    {
+      "id": "f1266cd9-852c-415b-85c2-06ad017435a4",
+      "time": "2026-12-30T19:11:14.415Z",
+      "path": "/",
+      "referrer": "",
+      "country": "VN",
+      "browser": "Chrome",
+      "device": "Desktop",
+      "ipHash": "ccf8e86f6ecad6e6",
+      "isBot": false
+    },
+    {
+      "id": "26e99ea0-2926-4040-b160-b919d6d50bf0",
+      "time": "2026-12-30T19:20:47.067Z",
+      "path": "/",
+      "referrer": "",
+      "country": "VN",
+      "browser": "Chrome",
+      "device": "Desktop",
+      "ipHash": "ccf8e86f6ecad6e6",
+      "isBot": false
+    },
+    {
+      "id": "0a7c50fb-d3b1-4f5e-941a-60acedb6d812",
+      "time": "2026-12-30T19:33:11.061Z",
+      "path": "/",
+      "referrer": "",
+      "country": "VN",
+      "browser": "Chrome",
+      "device": "Desktop",
+      "ipHash": "bcebc763c8c90ff0",
+      "isBot": false
+    },
+    {
+      "id": "11372089-e0a0-426a-9bc2-922c1b0c586a",
+      "time": "2026-12-30T19:42:32.930Z",
+      "path": "/",
+      "referrer": "",
+      "country": "VN",
+      "browser": "Chrome",
+      "device": "Desktop",
+      "ipHash": "bcebc763c8c90ff0",
       "isBot": false
     }
   ]

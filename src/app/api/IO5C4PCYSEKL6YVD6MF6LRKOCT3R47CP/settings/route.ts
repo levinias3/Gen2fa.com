@@ -13,6 +13,7 @@ function cleanAssetUrl(v: unknown, max = 500): string {
   const s = typeof v === "string" ? v.trim() : "";
   if (!s) return "";
   // Allow uploaded local files, inline SVG/data images, or https image URLs.
+  if (/^\/(api\/uploads|uploads)\/logo-[a-f0-9]{16}\.(png|jpg|webp|gif|svg|ico)$/.test(s)) return s;
   if (s.startsWith("data:image/") || /^https?:\/\//i.test(s) || /^<svg[\s>]/i.test(s)) return s.slice(0, max);
   return "";
 }

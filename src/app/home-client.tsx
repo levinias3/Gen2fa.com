@@ -23,6 +23,7 @@ function formatCode(raw: string) {
 
 export default function HomeClient({ siteName, logoText, logoSvg, qrIssuer }: { siteName: string; logoText: string; logoSvg: string; qrIssuer: string }) {
   const [keyInput, setKeyInput] = useState("");
+  const [accountInput, setAccountInput] = useState("");
   const [secret, setSecret] = useState("");
   const [keyError, setKeyError] = useState("");
   const [code, setCode] = useState<CodeResult | null>(null);
@@ -156,7 +157,7 @@ export default function HomeClient({ siteName, logoText, logoSvg, qrIssuer }: { 
           body: JSON.stringify({
             secret,
             issuer: qrIssuer,
-            account: qrIssuer,
+            account: accountInput.trim() || qrIssuer,
             digits: 6,
             period: 30,
           }),
@@ -167,7 +168,7 @@ export default function HomeClient({ siteName, logoText, logoSvg, qrIssuer }: { 
       } catch {}
     })();
     return () => { cancelled = true; };
-  }, [secret]);
+  }, [secret, accountInput, qrIssuer]);
 
   const copyCode = async () => {
     if (!code) return;
@@ -287,6 +288,19 @@ export default function HomeClient({ siteName, logoText, logoSvg, qrIssuer }: { 
               <p className={`key-input-card__hint${keyError ? " is-error" : ""}`} id="key-hint">
                 {keyError || (apiError ? `Máy chủ: ${apiError}` : "Mã xác thực sẽ hiện ngay bên dưới khi Key hợp lệ.")}
               </p>
+              <div className="key-input-card__account">
+                <label htmlFor="account-input">Tài khoản của Key</label>
+                <input
+                  id="account-input"
+                  type="text"
+                  placeholder="Ví dụ: dragonoverson@gmail.com"
+                  value={accountInput}
+                  onChange={e => setAccountInput(e.target.value)}
+                  autoComplete="off"
+                  spellCheck={false}
+                />
+                <small>Tên tài khoản này sẽ hiển thị ở «Chi tiết khóa» và được lưu khi quét QR vào ứng dụng xác thực.</small>
+              </div>
             </section>
 
             <section className="code-card" aria-label="Mã xác thực">
@@ -333,7 +347,7 @@ export default function HomeClient({ siteName, logoText, logoSvg, qrIssuer }: { 
               </div>
               <div className="meta-card__body">
                 <dl className="meta-grid" id="meta-grid">
-                  <div><dt>Tài khoản</dt><dd className="is-mono">{qrIssuer}</dd></div>
+                  <div><dt>Tài khoản</dt><dd>{accountInput.trim() || "—"}</dd></div>
                   <div><dt>Key</dt><dd className="is-mono">{secret ? secret.replace(/(.{4})/g, "$1 ").trim() : "—"}</dd></div>
                 </dl>
                 <div className="qr-panel" aria-label="Mã QR để quét bằng điện thoại">
