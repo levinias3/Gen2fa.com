@@ -9,11 +9,12 @@ function str(v: unknown, max = 1000): string {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
 }
 
-function cleanLogo(v: unknown): string {
+function cleanAssetUrl(v: unknown, max = 500): string {
   const s = typeof v === "string" ? v.trim() : "";
   if (!s) return "";
-  // Accept inline SVG, data:image/svg+xml or https/http image URL only.
-  if (s.startsWith("data:image/") || /^https?:\/\//i.test(s) || /^<svg[\s>]/i.test(s)) return s.slice(0, 120000);
+  // Allow uploaded local files, inline SVG/data images, or https image URLs.
+  if (/^\/(uploads|api\/uploads)\/logo-[a-f0-9]{16}\.(png|jpg|webp|gif|svg|ico)$/.test(s)) return s;
+  if (s.startsWith("data:image/") || /^https?:\/\//i.test(s) || /^<svg[\s>]/i.test(s)) return s.slice(0, max);
   return "";
 }
 
@@ -32,8 +33,8 @@ export async function PUT(request: NextRequest) {
   }
   const siteName = str(body.siteName, 80) || "Genkey";
   const logoText = str(body.logoText, 80) || siteName;
-  const logoSvg = cleanLogo(body.logoSvg);
-  const faviconUrl = /^https?:\/\//i.test(str(body.faviconUrl, 500)) ? str(body.faviconUrl, 500) : "";
+  const logoSvg = cleanAssetUrl(body.logoSvg, 120000);
+  const faviconUrl = cleanAssetUrl(body.faviconUrl, 500);
   const primaryColor = /^#[0-9a-fA-F]{6}$/.test(str(body.primaryColor, 7)) ? str(body.primaryColor, 7) : "#2e7cf6";
   const seoInput = (body.seo && typeof body.seo === "object" ? body.seo : {}) as Record<string, unknown>;
   const seo: SeoSettings = {

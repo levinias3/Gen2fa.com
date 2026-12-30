@@ -234,7 +234,11 @@ export default function HomeClient({ siteName, logoText, logoSvg }: { siteName: 
       <header className="topbar">
         <div className="brand">
           {logoSvg ? (
-            <div className="brand__logo brand__logo--custom" aria-hidden="true" dangerouslySetInnerHTML={{ __html: logoSvg }} />
+            /^<svg[\s>]|^data:image\//i.test(logoSvg) ? (
+              <div className="brand__logo brand__logo--custom" aria-hidden="true" dangerouslySetInnerHTML={{ __html: logoSvg }} />
+            ) : (
+              <div className="brand__logo brand__logo--custom"><img src={logoSvg} alt="" aria-hidden="true" /></div>
+            )
           ) : (
             <div className="brand__logo" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none">

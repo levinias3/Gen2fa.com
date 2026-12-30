@@ -32,7 +32,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const { siteName, primaryColor } = publicSettings();
+  const { siteName, primaryColor, faviconUrl, logoSvg } = publicSettings();
+  const activeFavicon = faviconUrl || (/^\/(uploads|api\/uploads)\//.test(logoSvg) ? logoSvg : "");
   const fontCss = (() => {
     try { return readFileSync(path.join(process.cwd(), "src/app/fonts.css"), "utf8"); } catch { return ""; }
   })();
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {fontCss ? <style dangerouslySetInnerHTML={{ __html: fontCss }} /> : null}
         <style dangerouslySetInnerHTML={{ __html: `:root{${cssVars}}` }} />
+        {activeFavicon ? <link rel="icon" type="image/png" href={activeFavicon} /> : null}
       </head>
       <body data-site-name={siteName}>{children}</body>
     </html>

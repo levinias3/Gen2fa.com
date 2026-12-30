@@ -79,8 +79,9 @@ export default function AdminCms() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<{ text: string; ok: boolean } | null>(null);
-  const [logoMode, setLogoMode] = useState<"default" | "svg" | "url">("default");
+  const [logoMode, setLogoMode] = useState<"default" | "upload" | "svg" | "url">("default");
   const [logoPreview, setLogoPreview] = useState("");
+  const [uploading, setUploading] = useState(false);
 
   const showToast = useCallback((text: string, ok = true) => {
     setToast({ text, ok });
@@ -95,8 +96,10 @@ export default function AdminCms() {
     setSettings(data.settings);
     setSavedSettings(data.settings);
     setUsername(data.username);
-    if (data.settings.logoSvg) setLogoMode(/^https?:\/\//i.test(data.settings.logoSvg) ? "url" : "svg");
-    else setLogoMode("default");
+    if (data.settings.logoSvg) {
+      if (/^\/(uploads|api\/uploads)\//.test(data.settings.logoSvg)) setLogoMode("upload");
+      else setLogoMode(/^https?:\/\//i.test(data.settings.logoSvg) ? "url" : "svg");
+    } else setLogoMode("default");
   }, []);
 
   const loadAnalytics = useCallback(async (r: Range) => {
@@ -131,6 +134,25 @@ export default function AdminCms() {
       showToast(e instanceof Error ? e.message : "Lỗi khi lưu", false);
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function uploadLogo(file: File) {
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/admin/upload", { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Tải ảnh thất bại");
+      setSettings(s => ({ ...s, logoSvg: data.url, faviconUrl: data.url }));
+      setLogoMode("upload");
+      setLogoPreview("");
+      showToast("Đã tải ảnh lên. Nhấn «Lưu thay đổi» để áp dụng.");
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : "Tải ảnh thất bại", false);
+    } finally {
+      setUploading(false);
     }
   }
 
@@ -359,17 +381,37 @@ export default function AdminCms() {
                   </div>
 
                   <div className="adm-card">
-                    <div className="adm-card__head"><h2>Logo website</h2><p>Chọn logo mặc định, dán mã SVG hoặc dùng URL ảnh</p></div>
+                    <div className="adm-card__head"><h2>Logo website</h2><p>Tải ảnh từ máy lên (dùng cho cả logo và biểu tượng trình duyệt), dán SVG hoặc nhập URL</p></div>
                     <div className="adm-tabs">
-                      {(["default", "svg", "url"] as const).map(m => (
+                      {(["default", "upload", "svg", "url"] as const).map(m => (
                         <button key={m} className={logoMode === m ? "is-active" : ""} onClick={() => {
                           setLogoMode(m);
-                          if (m === "default") setSettings(s => ({ ...s, logoSvg: "" }));
+                          if (m === "default") setSettings(s => ({ ...s, logoSvg: "", faviconUrl: "" }));
                           else if (m === "svg" && !s_isSvg(settings.logoSvg)) setSettings(s => ({ ...s, logoSvg: "" }));
                           else if (m === "url" && !/^https?:\/\//i.test(settings.logoSvg)) setSettings(s => ({ ...s, logoSvg: "" }));
-                        }}>{m === "default" ? "Logo mặc định" : m === "svg" ? "Dán mã SVG" : "URL hình ảnh"}</button>
+                        }}>{m === "default" ? "Mặc định" : m === "upload" ? "Tải ảnh lên" : m === "svg" ? "Dán mã SVG" : "URL hình ảnh"}</button>
                       ))}
                     </div>
+                    {logoMode === "upload" && (
+                      <div className="adm-field">
+                        <label>Chọn ảnh logo từ máy</label>
+                        <label className="adm-upload" htmlFor="adm-logo-file">
+                          <input
+                            id="adm-logo-file"
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/x-icon,.ico"
+                            disabled={uploading}
+                            onChange={e => {
+                              const f = e.target.files?.[0];
+                              if (f) uploadLogo(f);
+                              e.target.value = "";
+                            }}
+                          />
+                          <span>{uploading ? "Đang tải lên..." : "⬆ Chọn ảnh (PNG, JPG, WebP, SVG, ICO — tối đa 3MB)"}</span>
+                        </label>
+                        <small>Ảnh tải lên sẽ được dùng tự động cho logo góc trái và favicon trên tab trình duyệt.</small>
+                      </div>
+                    )}
                     {logoMode === "svg" && (
                       <div className="adm-field">
                         <label>Mã SVG</label>
@@ -386,9 +428,9 @@ export default function AdminCms() {
                       <span className="adm-logo-preview__label">Xem trước</span>
                       <div className="adm-logo-preview__box">
                         {settings.logoSvg ? (
-                          /^https?:\/\//i.test(settings.logoSvg)
-                            ? <img src={settings.logoSvg} alt="logo" onError={() => setLogoPreview("Ảnh không tải được")} />
-                            : <div dangerouslySetInnerHTML={{ __html: settings.logoSvg }} />
+                          s_isSvg(settings.logoSvg)
+                            ? <div dangerouslySetInnerHTML={{ __html: settings.logoSvg }} />
+                            : <img src={settings.logoSvg} alt="logo" onError={() => setLogoPreview("Ảnh không tải được")} />
                         ) : (
                           <div className="adm-logo-preview__default" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none">
