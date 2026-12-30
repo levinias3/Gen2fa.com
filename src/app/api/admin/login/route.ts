@@ -10,7 +10,7 @@ export async function POST(request: NextRequest) {
   }
   const username = String(body.username || "").trim();
   const password = String(body.password || "");
-  if (!authenticate(username, password)) {
+  if (!(await authenticate(username, password))) {
     return NextResponse.json({ error: "Tên đăng nhập hoặc mật khẩu không đúng." }, { status: 401 });
   }
   const res = NextResponse.json({ ok: true, username });

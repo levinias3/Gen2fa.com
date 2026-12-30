@@ -13,14 +13,13 @@ function cleanAssetUrl(v: unknown, max = 500): string {
   const s = typeof v === "string" ? v.trim() : "";
   if (!s) return "";
   // Allow uploaded local files, inline SVG/data images, or https image URLs.
-  if (/^\/(uploads|api\/uploads)\/logo-[a-f0-9]{16}\.(png|jpg|webp|gif|svg|ico)$/.test(s)) return s;
   if (s.startsWith("data:image/") || /^https?:\/\//i.test(s) || /^<svg[\s>]/i.test(s)) return s.slice(0, max);
   return "";
 }
 
 export async function GET() {
   if (!(await isAdmin())) return NextResponse.json({ error: "Chưa đăng nhập." }, { status: 401 });
-  const { admin, visitorLog: _log, ...settings } = readDb();
+  const { admin, visitorLog: _log, ...settings } = await readDb();
   void _log;
   return NextResponse.json({ settings, username: admin.username });
 }
@@ -49,7 +48,7 @@ export async function PUT(request: NextRequest) {
     googleSiteVerification: str(seoInput.googleSiteVerification, 200),
   };
 
-  const db = updateDb((draft: Settings) => {
+  const db = await updateDb((draft: Settings) => {
     draft.siteName = siteName;
     draft.qrIssuer = qrIssuer;
     draft.logoText = logoText;

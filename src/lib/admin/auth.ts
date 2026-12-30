@@ -38,8 +38,8 @@ export async function isAdmin() {
   return verifySessionToken(jar.get(COOKIE)?.value);
 }
 
-export function authenticate(username: string, password: string): boolean {
-  const admin = readDb().admin;
+export async function authenticate(username: string, password: string): Promise<boolean> {
+  const admin = (await readDb()).admin;
   return username === admin.username && verifyPassword(password, admin.passwordHash);
 }
 

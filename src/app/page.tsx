@@ -4,8 +4,8 @@ import HomeClient from "./home-client";
 
 export const dynamic = "force-dynamic";
 
-export default function Home() {
-  const { siteName, logoText, logoSvg, qrIssuer } = publicSettings();
+export default async function Home() {
+  const { siteName, logoText, logoSvg, qrIssuer } = await publicSettings();
   return (
     <>
       <TrackVisit />

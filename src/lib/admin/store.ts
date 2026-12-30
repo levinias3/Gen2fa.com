@@ -1,9 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { put, get, del, list } from "@vercel/blob";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "genkey-db.json");
+const BLOB_KEY = "genkey-db.json";
 
 export type SeoSettings = {
   metaTitle: string;
@@ -20,7 +22,7 @@ export type Settings = {
   siteName: string;
   qrIssuer: string; // Name saved in authenticator apps when scanning the QR
   logoText: string;
-  logoSvg: string; // inline SVG markup or data URL; empty = default Genkey QR mark
+  logoSvg: string; // URL of uploaded logo, inline SVG markup or image URL
   faviconUrl: string;
   primaryColor: string;
   seo: SeoSettings;
@@ -85,52 +87,117 @@ export function verifyPassword(password: string, stored: string): boolean {
   return derived.length === expectedBuf.length && crypto.timingSafeEqual(derived, expectedBuf);
 }
 
-function ensureDb(): Settings {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  if (!fs.existsSync(DB_PATH)) {
-    fs.writeFileSync(DB_PATH, JSON.stringify(DEFAULT_SETTINGS, null, 2), "utf8");
-    return structuredClone(DEFAULT_SETTINGS);
-  }
+function normalize(raw: Partial<Settings>): Settings {
+  return {
+    ...structuredClone(DEFAULT_SETTINGS),
+    ...raw,
+    seo: { ...DEFAULT_SETTINGS.seo, ...(raw.seo || {}) },
+    admin: { ...DEFAULT_SETTINGS.admin, ...(raw.admin || {}) },
+    visitorLog: Array.isArray(raw.visitorLog) ? raw.visitorLog : [],
+  };
+}
+
+function blobEnabled(): boolean {
+  return !!process.env.BLOB_READ_WRITE_TOKEN;
+}
+
+function readLocal(): Settings {
   try {
-    const parsed = JSON.parse(fs.readFileSync(DB_PATH, "utf8"));
-    return {
-      ...structuredClone(DEFAULT_SETTINGS),
-      ...parsed,
-      seo: { ...DEFAULT_SETTINGS.seo, ...(parsed.seo || {}) },
-      admin: { ...DEFAULT_SETTINGS.admin, ...(parsed.admin || {}) },
-      visitorLog: Array.isArray(parsed.visitorLog) ? parsed.visitorLog : [],
-    };
+    if (!fs.existsSync(DB_PATH)) return structuredClone(DEFAULT_SETTINGS);
+    return normalize(JSON.parse(fs.readFileSync(DB_PATH, "utf8")));
   } catch {
     return structuredClone(DEFAULT_SETTINGS);
   }
 }
 
-let writeQueue: Promise<void> = Promise.resolve();
-
-export function readDb(): Settings {
-  return ensureDb();
+async function readBlob(): Promise<Settings | null> {
+  try {
+    const info = await get(BLOB_KEY, { access: "public", token: process.env.BLOB_READ_WRITE_TOKEN, useCache: false });
+    if (!info || info.statusCode !== 200) return null;
+    return normalize(JSON.parse(await new Response(info.stream).text()));
+  } catch {
+    return null;
+  }
 }
 
-export function updateDb(mutator: (db: Settings) => void): Settings {
-  const db = readDb();
+export async function readDb(): Promise<Settings> {
+  if (blobEnabled()) {
+    const blob = await readBlob();
+    if (blob) return blob;
+    const seed = readLocal();
+    await put(BLOB_KEY, JSON.stringify(seed), {
+      access: "public",
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: "application/json",
+    });
+    return seed;
+  }
+  return readLocal();
+}
+
+let writeQueue: Promise<void> = Promise.resolve();
+
+export async function updateDb(mutator: (db: Settings) => void): Promise<Settings> {
+  const db = await readDb();
   mutator(db);
   const snapshot = JSON.stringify(db, null, 2);
-  writeQueue = writeQueue
-    .then(() => fs.promises.writeFile(DB_PATH, snapshot, "utf8"))
-    .catch(() => {});
+  if (blobEnabled()) {
+    writeQueue = writeQueue
+      .then(() => put(BLOB_KEY, snapshot, {
+        access: "public",
+        token: process.env.BLOB_READ_WRITE_TOKEN,
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: "application/json",
+      }))
+      .then(() => {})
+      .catch(() => {});
+  } else {
+    try {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+      fs.writeFileSync(DB_PATH, snapshot, "utf8");
+    } catch {}
+  }
   return db;
 }
 
-export function appendVisit(event: VisitorEvent) {
-  updateDb(db => {
+export async function appendVisit(event: VisitorEvent) {
+  await updateDb(db => {
     db.visitorLog.push(event);
-    // Cap at 20,000 events so the JSON file stays fast.
     if (db.visitorLog.length > 20000) db.visitorLog = db.visitorLog.slice(-20000);
   });
 }
 
-export function publicSettings() {
-  const { admin: _admin, visitorLog: _log, ...pub } = readDb();
+export async function publicSettings() {
+  const { admin: _admin, visitorLog: _log, ...pub } = await readDb();
   void _admin; void _log;
   return pub;
+}
+
+/** Upload an image to Vercel Blob; falls back to /api/uploads/<name> when running locally. */
+export async function saveUpload(filename: string, body: Buffer, contentType: string): Promise<string> {
+  if (blobEnabled()) {
+    const blob = await put(`logos/${filename}`, body, {
+      access: "public",
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType,
+    });
+    return blob.url;
+  }
+  fs.mkdirSync(path.join(process.cwd(), "public", "uploads"), { recursive: true });
+  await fs.promises.writeFile(path.join(process.cwd(), "public", "uploads", filename), body);
+  return `/api/uploads/${filename}`;
+}
+
+export async function deleteBlobByUrl(url: string) {
+  if (!blobEnabled()) return;
+  try {
+    const { blobs } = await list({ prefix: "", token: process.env.BLOB_READ_WRITE_TOKEN });
+    const match = blobs.find(b => b.url === url);
+    if (match) await del(match.url, { token: process.env.BLOB_READ_WRITE_TOKEN });
+  } catch {}
 }

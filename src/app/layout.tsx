@@ -7,7 +7,7 @@ import "./globals.css";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { siteName, seo, faviconUrl } = publicSettings();
+  const { siteName, seo, faviconUrl } = await publicSettings();
   const metadata: Metadata = {
     title: seo.metaTitle || siteName,
     description: seo.metaDescription || undefined,
@@ -31,9 +31,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return metadata;
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const { siteName, primaryColor, faviconUrl, logoSvg } = publicSettings();
-  const activeFavicon = faviconUrl || (/^\/(uploads|api\/uploads)\//.test(logoSvg) ? logoSvg : "");
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { siteName, primaryColor, faviconUrl, logoSvg } = await publicSettings();
+  const activeFavicon = faviconUrl || (/^https?:\/\//.test(logoSvg) ? logoSvg : "");
   const fontCss = (() => {
     try { return readFileSync(path.join(process.cwd(), "src/app/fonts.css"), "utf8"); } catch { return ""; }
   })();

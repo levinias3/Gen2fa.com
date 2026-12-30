@@ -85,11 +85,11 @@ function summarize(events: VisitorEvent[], days: number, now: Date) {
 export async function GET(request: NextRequest) {
   if (!(await isAdmin())) return NextResponse.json({ error: "Chưa đăng nhập." }, { status: 401 });
   const days = parseRange(request.nextUrl.searchParams.get("range"));
-  return NextResponse.json(summarize(readDb().visitorLog, days, new Date()));
+  return NextResponse.json(summarize((await readDb()).visitorLog, days, new Date()));
 }
 
 export async function DELETE() {
   if (!(await isAdmin())) return NextResponse.json({ error: "Chưa đăng nhập." }, { status: 401 });
-  updateDb(db => { db.visitorLog = []; });
+  await updateDb(db => { db.visitorLog = []; });
   return NextResponse.json({ ok: true });
 }

@@ -47,12 +47,12 @@ export async function POST(request: NextRequest) {
     ipHash,
     isBot: BOT_RE.test(ua),
   };
-  appendVisit(event);
+  await appendVisit(event);
   return NextResponse.json({ ok: true, id: event.id });
 }
 
 export async function GET() {
-  const events = readDb().visitorLog;
+  const events = (await readDb()).visitorLog;
   const last30 = events.slice(-30).reverse();
   return NextResponse.json({ recent: last30 });
 }

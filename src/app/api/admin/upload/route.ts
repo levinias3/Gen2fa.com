@@ -1,15 +1,12 @@
-import fs from "node:fs/promises";
-import path from "node:path";
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { isAdmin } from "@/src/lib/admin/auth";
+import { saveUpload } from "@/src/lib/admin/store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_BYTES = 3 * 1024 * 1024;
-const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads");
-
 const MIME_EXT: Record<string, string> = {
   "image/png": "png",
   "image/jpeg": "jpg",
@@ -52,10 +49,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "SVG chứa mã không an toàn." }, { status: 400 });
   }
 
-  await fs.mkdir(UPLOAD_DIR, { recursive: true });
   const filename = `logo-${crypto.randomBytes(8).toString("hex")}.${ext}`;
-  await fs.writeFile(path.join(UPLOAD_DIR, filename), buf);
-
-  const url = `/api/uploads/${filename}`;
+  const url = await saveUpload(filename, buf, mime);
   return NextResponse.json({ ok: true, url, mime, size: buf.length });
 }
