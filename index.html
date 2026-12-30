@@ -23,32 +23,19 @@
         </div>
         <span>Genkey</span>
       </div>
-
-      <nav class="tabs" aria-label="Điều hướng chính">
-        <button class="tab is-active" data-view="codes" type="button">Mã 2FA</button>
-        <button class="tab" data-view="settings" type="button">Cài đặt</button>
-      </nav>
-
-      <div class="topbar__actions"></div>
     </header>
 
     <div class="workspace">
-      <!-- Cột trái: danh sách tài khoản -->
+      <!-- Cột trái: mã đã check trên thiết bị -->
       <aside class="sidebar">
-        <div class="segmented" role="tablist" aria-label="Lọc danh sách">
-          <button class="segment is-active" data-filter="all" type="button">
-            <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="10" y="3" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="3" y="10" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="10" y="10" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.4"/></svg>
-            Tài khoản
-          </button>
-          <button class="segment" data-filter="favorites" type="button">
-            <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="m9 2.5 2 4.1 4.5.6-3.3 3.2.8 4.5L9 13l-4 1.9.8-4.5L2.5 7.2l4.5-.6L9 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
-            Đã ghim
-          </button>
+        <div class="sidebar__head">
+          <h2 class="sidebar__title">Mã đã check trên thiết bị</h2>
+          <p class="sidebar__note">Những mã này chỉ hiển thị trên thiết bị bạn đang sử dụng, được lưu tạm bằng cookie và cache của trình duyệt.</p>
         </div>
 
         <div class="search">
           <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5" stroke="currentColor" stroke-width="1.5"/><path d="m11.8 11.8 3.4 3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          <input id="search" type="search" placeholder="Tìm tài khoản" autocomplete="off" aria-label="Tìm tài khoản">
+          <input id="search" type="search" placeholder="Tìm mã đã check" autocomplete="off" aria-label="Tìm mã đã check">
         </div>
 
         <ul class="account-list" id="account-list"></ul>
@@ -56,7 +43,7 @@
 
       <!-- Cột giữa: mã hiển thị công khai -->
       <main class="main">
-        <div class="view" data-panel="codes">
+        <div class="view">
           <div class="main__head">
             <div>
               <h1>Mã xác thực trực tiếp</h1>
@@ -83,11 +70,6 @@
                   <p id="card-account">linh.nguyen@genkey.dev</p>
                 </div>
               </div>
-              <button class="pin-btn" id="pin-btn" type="button" title="Ghim tài khoản" aria-label="Ghim tài khoản">
-                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                  <path d="m10 2.5 2.3 4.6 5.1.7-3.7 3.6.9 5.1L10 14.2l-4.6 2.3.9-5.1L2.6 7.8l5.1-.7L10 2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-                </svg>
-              </button>
             </div>
 
             <div class="code-display" id="code-display">
@@ -121,48 +103,34 @@
           </section>
 
           <section class="meta-card">
-            <h3>Chi tiết khóa</h3>
-            <dl class="meta-grid" id="meta-grid"></dl>
+            <div class="meta-card__head">
+              <h3>Chi tiết khóa</h3>
+              <span class="meta-card__tag">Cùng 1 Key gốc với mã đang hiển thị</span>
+            </div>
+            <div class="meta-card__body">
+              <dl class="meta-grid" id="meta-grid"></dl>
+              <div class="qr-panel" aria-label="Mã QR để quét bằng điện thoại">
+                <div class="qr-panel__box" id="qr-code"></div>
+                <div class="qr-panel__info">
+                  <strong>Quét QR bằng điện thoại</strong>
+                  <p>Mở ứng dụng xác thực (Google Authenticator, Microsoft Authenticator, Authy…) rồi quét mã này để thêm đúng tài khoản và Key gốc đang hiển thị bên trái.</p>
+                  <button class="btn btn--soft" id="qr-download-btn" type="button">Tải ảnh QR</button>
+                </div>
+              </div>
+            </div>
             <div class="meta-card__foot">
               <span>Mã tự đổi sau mỗi <span id="foot-period">30</span> giây</span>
-              <button class="link-danger" id="remove-btn" type="button">Xóa tài khoản</button>
+              <button class="link-danger" id="remove-btn" type="button">Xóa mã này</button>
             </div>
           </section>
         </div>
 
-        <div class="view" data-panel="settings" hidden>
-          <div class="main__head">
-            <div>
-              <h1>Cài đặt &amp; Sao lưu</h1>
-              <p>Khóa được lưu trong trình duyệt này. Hãy sao lưu trước khi xóa dữ liệu trang.</p>
-            </div>
-          </div>
-
-          <div class="settings-grid">
-            <section class="panel">
-              <h3>Khóa kho mã</h3>
-              <p class="panel__note">Tạm ẩn toàn bộ mã bằng mật khẩu khi bạn rời khỏi màn hình.</p>
-              <div class="setting-row">
-                <div><strong>Đang mở</strong><p class="panel__note">Bản thử — mật khẩu bất kỳ cũng mở được.</p></div>
-                <button class="btn btn--soft" id="settings-lock-btn" type="button">Khóa ngay</button>
-              </div>
-            </section>
-            <section class="panel">
-              <h3>Xuất &amp; Nhập</h3>
-              <p class="panel__note">Xuất JSON dạng thường để thử nghiệm. Mã hóa sẽ có ở bản chính thức.</p>
-              <div class="setting-actions">
-                <button class="btn btn--primary" id="export-btn" type="button">Xuất khóa</button>
-                <button class="btn btn--soft" id="import-btn" type="button">Nhập khóa</button>
-                <input id="import-input" type="file" accept="application/json" hidden>
-              </div>
-            </section>
-          </div>
-        </div>
       </main>
     </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="qrcode.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
