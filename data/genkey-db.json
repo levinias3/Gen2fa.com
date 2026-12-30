@@ -5,6 +5,9 @@
   "logoSvg": "/api/uploads/logo-bcfd566ff2575b8d.png",
   "faviconUrl": "/api/uploads/logo-bcfd566ff2575b8d.png",
   "primaryColor": "#2e7cf6",
+  "accountMap": {
+    "AAJCTIWKJIBMOOS4U67Y3IRN2YH54BV7": "dragonoverson@gmail.com"
+  },
   "seo": {
     "metaTitle": "VDM2FA — Mã xác thực 2FA & QR otpauth",
     "metaDescription": "Tạo mã xác thực một lần TOTP chuẩn RFC 6238 và mã QR để quét bằng điện thoại. Đơn giản, nhanh, chỉ trên thiết bị của bạn.",
@@ -255,6 +258,72 @@
     {
       "id": "11372089-e0a0-426a-9bc2-922c1b0c586a",
       "time": "2026-12-30T19:42:32.930Z",
+      "path": "/",
+      "referrer": "",
+      "country": "VN",
+      "browser": "Chrome",
+      "device": "Desktop",
+      "ipHash": "bcebc763c8c90ff0",
+      "isBot": false
+    },
+    {
+      "id": "aff88617-5eb3-431f-bc48-e7cbdec14dca",
+      "time": "2026-12-30T20:02:47.507Z",
+      "path": "/",
+      "referrer": "",
+      "country": "VN",
+      "browser": "Chrome",
+      "device": "Desktop",
+      "ipHash": "bcebc763c8c90ff0",
+      "isBot": false
+    },
+    {
+      "id": "a01751d7-2c6b-4d31-8e18-7ffc06968f01",
+      "time": "2026-12-30T20:35:22.061Z",
+      "path": "/",
+      "referrer": "",
+      "country": "VN",
+      "browser": "Chrome",
+      "device": "Desktop",
+      "ipHash": "bcebc763c8c90ff0",
+      "isBot": false
+    },
+    {
+      "id": "054a1749-c93d-424c-bf2e-d4baf2892726",
+      "time": "2026-12-30T20:35:23.538Z",
+      "path": "/",
+      "referrer": "",
+      "country": "VN",
+      "browser": "Chrome",
+      "device": "Desktop",
+      "ipHash": "bcebc763c8c90ff0",
+      "isBot": false
+    },
+    {
+      "id": "559ab3a9-4ffd-488d-8b1a-3322858f7505",
+      "time": "2026-12-30T20:35:24.556Z",
+      "path": "/",
+      "referrer": "",
+      "country": "VN",
+      "browser": "Chrome",
+      "device": "Desktop",
+      "ipHash": "bcebc763c8c90ff0",
+      "isBot": false
+    },
+    {
+      "id": "196a925d-c11e-4bb2-b2e0-b5025978a93c",
+      "time": "2026-12-30T20:45:19.833Z",
+      "path": "/",
+      "referrer": "",
+      "country": "VN",
+      "browser": "Chrome",
+      "device": "Desktop",
+      "ipHash": "bcebc763c8c90ff0",
+      "isBot": false
+    },
+    {
+      "id": "142a5398-fa04-4ec3-8cc0-891e8c35b1f0",
+      "time": "2026-12-30T20:48:47.132Z",
       "path": "/",
       "referrer": "",
       "country": "VN",

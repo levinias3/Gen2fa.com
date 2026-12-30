@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { extractKeyFromInput } from "@/src/lib/key-parse";
 
 type CodeResult = {
   code: string;
@@ -9,6 +10,7 @@ type CodeResult = {
   period: number;
   remaining: number;
   expiresAt: number;
+  account?: string;
   otpauthUri: string;
 };
 
@@ -21,12 +23,12 @@ function formatCode(raw: string) {
   return raw.slice(0, half) + " " + raw.slice(half);
 }
 
-export default function HomeClient({ siteName, logoText, logoSvg, qrIssuer }: { siteName: string; logoText: string; logoSvg: string; qrIssuer: string }) {
+export default function HomeClient({ siteName, logoText, logoSvg, qrIssuer, accountMap }: { siteName: string; logoText: string; logoSvg: string; qrIssuer: string; accountMap: Record<string, string> }) {
   const [keyInput, setKeyInput] = useState("");
-  const [accountInput, setAccountInput] = useState("");
   const [secret, setSecret] = useState("");
   const [keyError, setKeyError] = useState("");
   const [code, setCode] = useState<CodeResult | null>(null);
+  const [accountName, setAccountName] = useState("");
   const [qr, setQr] = useState<QrResult | null>(null);
   const [apiError, setApiError] = useState("");
   const [toastMessage, setToastMessage] = useState("");
@@ -46,30 +48,30 @@ export default function HomeClient({ siteName, logoText, logoSvg, qrIssuer }: { 
     toastTimer.current = setTimeout(() => setToastMessage(""), 2200);
   }, []);
 
+  const parseKey = useCallback((value: string) => {
+    const clean = value.trim();
+    if (!clean) return { secret: "", error: "" };
+    const embedded = extractKeyFromInput(clean);
+    if (embedded) return { secret: embedded.secret, error: "" };
+    const raw = clean.replace(/\s+/g, "").toUpperCase();
+    if (/^[A-Z2-7]+=*$/.test(raw)) return { secret: raw, error: "" };
+    return { secret: "", error: "Key chỉ dùng các ký tự A–Z và 2–7, hoặc dán URI otpauth:// / email:KEY." };
+  }, []);
+
   const handleKeyInput = (value: string) => {
     setKeyInput(value);
-    const raw = value.trim().replace(/\s+/g, "").toUpperCase();
-    if (!raw || /^[A-Z2-7]+=*$/.test(raw)) {
-      setSecret(raw);
-      setKeyError("");
-    } else {
-      setKeyError("Key chỉ dùng các ký tự A–Z và 2–7.");
-    }
+    const parsed = parseKey(value);
+    setSecret(parsed.secret);
+    setAccountName(parsed.secret ? (accountMap[parsed.secret] || "") : "");
+    setKeyError(parsed.error);
   };
 
   const applyKeyInput = () => {
-    const raw = keyInput.trim().replace(/\s+/g, "").toUpperCase();
-    if (!raw) {
-      setSecret("");
-      setKeyError("");
-      toast("Đã xóa Key");
-    } else if (!/^[A-Z2-7]+=*$/.test(raw)) {
-      setKeyError("Key chỉ dùng các ký tự A–Z và 2–7.");
-    } else {
-      setSecret(raw);
-      setKeyError("");
-      toast("Đã cập nhật mã từ Key");
-    }
+    const parsed = parseKey(keyInput);
+    setSecret(parsed.secret);
+    setAccountName(parsed.secret ? (accountMap[parsed.secret] || "") : "");
+    setKeyError(parsed.error);
+    if (!parsed.error) toast(parsed.secret ? "Đã cập nhật mã từ Key" : "Đã xóa Key");
   };
 
   const fetchCode = useCallback(async () => {
@@ -92,6 +94,7 @@ export default function HomeClient({ siteName, logoText, logoSvg, qrIssuer }: { 
       if (seq !== fetchSeq.current) return;
       const newCode: CodeResult = data.code;
       setCode(newCode);
+      setAccountName(prev => prev || newCode.account || "");
       setApiError("");
       periodRef.current = newCode.period;
       // Anchor the countdown to the server's expiry timestamp, adjusted for local clock offset.
@@ -101,7 +104,7 @@ export default function HomeClient({ siteName, logoText, logoSvg, qrIssuer }: { 
         setApiError(err instanceof Error ? err.message : "Không kết nối được máy chủ");
       }
     }
-  }, [secret]);
+  }, [secret, accountMap]);
 
   refreshRef.current = fetchCode;
 
@@ -157,7 +160,7 @@ export default function HomeClient({ siteName, logoText, logoSvg, qrIssuer }: { 
           body: JSON.stringify({
             secret,
             issuer: qrIssuer,
-            account: accountInput.trim() || qrIssuer,
+            account: accountName || undefined,
             digits: 6,
             period: 30,
           }),
@@ -168,7 +171,7 @@ export default function HomeClient({ siteName, logoText, logoSvg, qrIssuer }: { 
       } catch {}
     })();
     return () => { cancelled = true; };
-  }, [secret, accountInput, qrIssuer]);
+  }, [secret, accountName, qrIssuer]);
 
   const copyCode = async () => {
     if (!code) return;
@@ -288,19 +291,6 @@ export default function HomeClient({ siteName, logoText, logoSvg, qrIssuer }: { 
               <p className={`key-input-card__hint${keyError ? " is-error" : ""}`} id="key-hint">
                 {keyError || (apiError ? `Máy chủ: ${apiError}` : "Mã xác thực sẽ hiện ngay bên dưới khi Key hợp lệ.")}
               </p>
-              <div className="key-input-card__account">
-                <label htmlFor="account-input">Tài khoản của Key</label>
-                <input
-                  id="account-input"
-                  type="text"
-                  placeholder="Ví dụ: dragonoverson@gmail.com"
-                  value={accountInput}
-                  onChange={e => setAccountInput(e.target.value)}
-                  autoComplete="off"
-                  spellCheck={false}
-                />
-                <small>Tên tài khoản này sẽ hiển thị ở «Chi tiết khóa» và được lưu khi quét QR vào ứng dụng xác thực.</small>
-              </div>
             </section>
 
             <section className="code-card" aria-label="Mã xác thực">
@@ -347,7 +337,7 @@ export default function HomeClient({ siteName, logoText, logoSvg, qrIssuer }: { 
               </div>
               <div className="meta-card__body">
                 <dl className="meta-grid" id="meta-grid">
-                  <div><dt>Tài khoản</dt><dd>{accountInput.trim() || "—"}</dd></div>
+                  <div><dt>Tài khoản</dt><dd className="is-mono">{accountName || "—"}</dd></div>
                   <div><dt>Key</dt><dd className="is-mono">{secret ? secret.replace(/(.{4})/g, "$1 ").trim() : "—"}</dd></div>
                 </dl>
                 <div className="qr-panel" aria-label="Mã QR để quét bằng điện thoại">

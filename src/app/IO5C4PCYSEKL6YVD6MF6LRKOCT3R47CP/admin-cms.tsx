@@ -20,6 +20,7 @@ type Settings = {
   logoSvg: string;
   faviconUrl: string;
   primaryColor: string;
+  accountMap: Record<string, string>;
   seo: SeoSettings;
 };
 
@@ -48,6 +49,7 @@ const DEFAULT_SETTINGS: Settings = {
   logoSvg: "",
   faviconUrl: "",
   primaryColor: "#2e7cf6",
+  accountMap: {},
   seo: {
     metaTitle: "", metaDescription: "", keywords: "", canonicalUrl: "",
     ogTitle: "", ogDescription: "", robots: "index, follow", googleSiteVerification: "",
@@ -84,6 +86,20 @@ export default function AdminCms() {
   const [logoMode, setLogoMode] = useState<"default" | "upload" | "svg" | "url">("default");
   const [logoPreview, setLogoPreview] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [accountMapText, setAccountMapText] = useState("");
+
+  const mapToText = (m: Record<string, string> = {}) => Object.entries(m).map(([k, v]) => `${k}=${v}`).join("\n");
+  const textToMap = (text: string): Record<string, string> => {
+    const out: Record<string, string> = {};
+    for (const line of text.split(/\r?\n/)) {
+      const idx = line.indexOf("=");
+      if (idx < 1) continue;
+      const key = line.slice(0, idx).replace(/[\s=]+/g, "").toUpperCase();
+      const val = line.slice(idx + 1).trim().slice(0, 120);
+      if (/^[A-Z2-7]{6,128}$/.test(key) && val) out[key] = val;
+    }
+    return out;
+  };
 
   const showToast = useCallback((text: string, ok = true) => {
     setToast({ text, ok });
@@ -91,12 +107,13 @@ export default function AdminCms() {
   }, []);
 
   const loadSettings = useCallback(async () => {
-    const res = await fetch("/api/admin/settings", { cache: "no-store" });
+    const res = await fetch("/api/IO5C4PCYSEKL6YVD6MF6LRKOCT3R47CP/settings", { cache: "no-store" });
     if (res.status === 401) { window.location.href = "/IO5C4PCYSEKL6YVD6MF6LRKOCT3R47CP/login"; return; }
     if (!res.ok) return;
     const data = await res.json();
     setSettings(data.settings);
     setSavedSettings(data.settings);
+    setAccountMapText(mapToText(data.settings.accountMap));
     setUsername(data.username);
     if (data.settings.logoSvg) {
       if (/^\/(uploads|api\/uploads)\//.test(data.settings.logoSvg)) setLogoMode("upload");
@@ -105,7 +122,7 @@ export default function AdminCms() {
   }, []);
 
   const loadAnalytics = useCallback(async (r: Range) => {
-    const res = await fetch(`/api/admin/analytics?range=${r}`, { cache: "no-store" });
+    const res = await fetch(`/api/IO5C4PCYSEKL6YVD6MF6LRKOCT3R47CP/analytics?range=${r}`, { cache: "no-store" });
     if (res.status === 401) { window.location.href = "/IO5C4PCYSEKL6YVD6MF6LRKOCT3R47CP/login"; return; }
     if (!res.ok) return;
     setAnalytics(await res.json());
@@ -120,8 +137,8 @@ export default function AdminCms() {
   async function saveSettings() {
     setSaving(true);
     try {
-      const payload = { ...settings, newPassword: newPassword || undefined };
-      const res = await fetch("/api/admin/settings", {
+      const payload = { ...settings, accountMap: textToMap(accountMapText), newPassword: newPassword || undefined };
+      const res = await fetch("/api/IO5C4PCYSEKL6YVD6MF6LRKOCT3R47CP/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -130,6 +147,7 @@ export default function AdminCms() {
       if (!res.ok) throw new Error(data.error || "Không thể lưu cấu hình");
       setSettings(data.settings);
       setSavedSettings(data.settings);
+      setAccountMapText(mapToText(data.settings.accountMap));
       setNewPassword("");
       showToast("Đã lưu cấu hình và áp dụng lên website.");
     } catch (e) {
@@ -144,7 +162,7 @@ export default function AdminCms() {
     try {
       const form = new FormData();
       form.append("file", file);
-      const res = await fetch("/api/admin/upload", { method: "POST", body: form });
+      const res = await fetch("/api/IO5C4PCYSEKL6YVD6MF6LRKOCT3R47CP/upload", { method: "POST", body: form });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Tải ảnh thất bại");
       setSettings(s => ({ ...s, logoSvg: data.url, faviconUrl: data.url }));
@@ -160,12 +178,12 @@ export default function AdminCms() {
 
   async function resetVisitors() {
     if (!confirm("Xóa toàn bộ dữ liệu lượt truy cập? Hành động này không thể hoàn tác.")) return;
-    const res = await fetch("/api/admin/analytics", { method: "DELETE" });
+    const res = await fetch("/api/IO5C4PCYSEKL6YVD6MF6LRKOCT3R47CP/analytics", { method: "DELETE" });
     if (res.ok) { showToast("Đã xóa lịch sử truy cập."); loadAnalytics(range); }
   }
 
   async function logout() {
-    await fetch("/api/admin/logout", { method: "POST" });
+    await fetch("/api/IO5C4PCYSEKL6YVD6MF6LRKOCT3R47CP/logout", { method: "POST" });
     window.location.href = "/IO5C4PCYSEKL6YVD6MF6LRKOCT3R47CP/login";
   }
 
@@ -368,6 +386,16 @@ export default function AdminCms() {
                         <label>Tên tài khoản khi quét QR (Issuer)</label>
                         <input value={settings.qrIssuer} onChange={e => setSettings(s => ({ ...s, qrIssuer: e.target.value }))} placeholder="Gen2fa.com" />
                         <small>Đây là tên sẽ hiện trong Google Authenticator / Authy sau khi quét QR. Mặc định: Gen2fa.com.</small>
+                      </div>
+                      <div className="adm-field">
+                        <label>Ánh xạ Key → Tài khoản Gmail</label>
+                        <textarea
+                          rows={5}
+                          value={accountMapText}
+                          onChange={e => setAccountMapText(e.target.value)}
+                          placeholder={"AAJCTIWKJIBMOOS4U67Y3IRN2YH54BV7=dragonoverson@gmail.com\nJBSWY3DPEHPK3PXP=khachkhac@gmail.com"}
+                        />
+                        <small>Mỗi dòng là «Key Base32 = Gmail» của đúng tài khoản được add 2FA. Mỗi Key có một Gmail riêng; website tự nhận diện từ Key khi nhập. Có thể dán trực tiếp URI otpauth:// hoặc «gmail:Key» vào ô Nhập Key.</small>
                       </div>
                       <div className="adm-field">
                         <label>Chữ hiển thị cạnh Logo</label>

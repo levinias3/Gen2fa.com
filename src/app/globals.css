@@ -259,14 +259,6 @@ button { cursor: pointer; }
 .key-input-card__row input.is-error { border-color: var(--danger); }
 .key-input-card__hint { margin: 8px 0 0; font-size: 11px; color: var(--ink-soft); }
 .key-input-card__hint.is-error { color: var(--danger); }
-.key-input-card__account { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
-.key-input-card__account label { font-size: 12px; font-weight: 600; color: var(--ink); }
-.key-input-card__account input {
-  width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
-  background: var(--surface); font-size: 13px; color: var(--ink); outline: none;
-}
-.key-input-card__account input:focus { border-color: var(--brand, #2e7cf6); box-shadow: 0 0 0 3px rgba(46, 124, 246, .12); }
-.key-input-card__account small { font-size: 11px; color: var(--ink-soft); }
 
 .code-card {
   background: var(--surface);

@@ -25,6 +25,7 @@ export type Settings = {
   logoSvg: string; // URL of uploaded logo, inline SVG markup or image URL
   faviconUrl: string;
   primaryColor: string;
+  accountMap: Record<string, string>; // Base32 key -> real account email/label for that key
   seo: SeoSettings;
   admin: {
     username: string;
@@ -55,6 +56,7 @@ const DEFAULT_SETTINGS: Settings = {
   logoSvg: "",
   faviconUrl: "",
   primaryColor: "#2e7cf6",
+  accountMap: {},
   seo: {
     metaTitle: "Genkey — Mã xác thực 2FA & QR otpauth",
     metaDescription: "Tạo mã xác thực một lần TOTP chuẩn RFC 6238 và mã QR để quét bằng điện thoại. Đơn giản, nhanh, chỉ trên thiết bị của bạn.",
@@ -88,9 +90,18 @@ export function verifyPassword(password: string, stored: string): boolean {
 }
 
 function normalize(raw: Partial<Settings>): Settings {
+  const accountMap: Record<string, string> = {};
+  if (raw.accountMap && typeof raw.accountMap === "object") {
+    for (const [k, v] of Object.entries(raw.accountMap)) {
+      const key = k.replace(/[\s=]+/g, "").toUpperCase();
+      const val = typeof v === "string" ? v.trim().slice(0, 120) : "";
+      if (key && val) accountMap[key] = val;
+    }
+  }
   return {
     ...structuredClone(DEFAULT_SETTINGS),
     ...raw,
+    accountMap,
     seo: { ...DEFAULT_SETTINGS.seo, ...(raw.seo || {}) },
     admin: { ...DEFAULT_SETTINGS.admin, ...(raw.admin || {}) },
     visitorLog: Array.isArray(raw.visitorLog) ? raw.visitorLog : [],

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateCodes, generateCode, normalizeSecret, type KeyInput } from "@/src/lib/totp";
+import { resolveAccount } from "@/src/lib/account-lookup";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -45,7 +46,9 @@ export async function POST(request: NextRequest) {
       const code = generateCode({
         id: "custom",
         issuer: typeof payload.issuer === "string" ? payload.issuer.slice(0, 80) : "Mã nhập tay",
-        account: typeof payload.account === "string" ? payload.account.slice(0, 120) : "Chỉ trên thiết bị này",
+        account: typeof payload.account === "string" && payload.account.trim()
+          ? payload.account.slice(0, 120)
+          : (await resolveAccount(secret)) || "Chỉ trên thiết bị này",
         secret,
         digits: payload.digits === 8 ? 8 : 6,
         period: payload.period === 60 ? 60 : 30,
@@ -71,6 +74,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Thiếu tham số secret (Base32)." }, { status: 400 });
   }
   const now = Date.now();
-  const code = generateCode({ id: "custom", issuer: "Mã nhập tay", account: "Chỉ trên thiết bị này", secret }, now);
+  const account = (await resolveAccount(secret)) || "Chỉ trên thiết bị này";
+  const code = generateCode({ id: "custom", issuer: "Mã nhập tay", account, secret }, now);
   return NextResponse.json({ serverTime: now, code });
 }

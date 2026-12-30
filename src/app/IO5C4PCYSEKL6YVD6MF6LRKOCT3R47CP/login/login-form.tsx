@@ -13,7 +13,7 @@ export default function LoginForm() {
       if (err) err.textContent = "";
       if (btn) { btn.disabled = true; btn.textContent = "Đang đăng nhập..."; }
       try {
-        const res = await fetch("/api/admin/login", {
+        const res = await fetch("/api/IO5C4PCYSEKL6YVD6MF6LRKOCT3R47CP/login", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
