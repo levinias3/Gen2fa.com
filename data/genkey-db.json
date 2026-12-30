@@ -1,5 +1,6 @@
 {
   "siteName": "Genkey",
+  "qrIssuer": "Gen2fa.com",
   "logoText": "Genkey",
   "logoSvg": "/api/uploads/logo-de76b67a6bc1810a.png",
   "faviconUrl": "/api/uploads/logo-de76b67a6bc1810a.png",
@@ -188,6 +189,17 @@
     {
       "id": "67039e5d-afd4-4565-83a9-da44f399d1e3",
       "time": "2026-12-30T17:39:30.488Z",
+      "path": "/",
+      "referrer": "",
+      "country": "VN",
+      "browser": "Chrome",
+      "device": "Desktop",
+      "ipHash": "a095033ac1358235",
+      "isBot": false
+    },
+    {
+      "id": "2831dbe9-6773-4fc2-ab04-5ec100a3634a",
+      "time": "2026-12-30T17:42:45.171Z",
       "path": "/",
       "referrer": "",
       "country": "VN",

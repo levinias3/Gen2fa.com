@@ -21,7 +21,7 @@ function formatCode(raw: string) {
   return raw.slice(0, half) + " " + raw.slice(half);
 }
 
-export default function HomeClient({ siteName, logoText, logoSvg }: { siteName: string; logoText: string; logoSvg: string }) {
+export default function HomeClient({ siteName, logoText, logoSvg, qrIssuer }: { siteName: string; logoText: string; logoSvg: string; qrIssuer: string }) {
   const [keyInput, setKeyInput] = useState("");
   const [secret, setSecret] = useState("");
   const [keyError, setKeyError] = useState("");
@@ -155,8 +155,8 @@ export default function HomeClient({ siteName, logoText, logoSvg }: { siteName: 
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             secret,
-            issuer: siteName,
-            account: "Chỉ trên thiết bị này",
+            issuer: qrIssuer,
+            account: qrIssuer,
             digits: 6,
             period: 30,
           }),

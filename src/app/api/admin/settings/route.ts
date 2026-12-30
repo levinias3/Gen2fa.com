@@ -32,6 +32,7 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ error: "Dữ liệu không hợp lệ." }, { status: 400 });
   }
   const siteName = str(body.siteName, 80) || "Genkey";
+  const qrIssuer = str(body.qrIssuer, 80) || "Gen2fa.com";
   const logoText = str(body.logoText, 80) || siteName;
   const logoSvg = cleanAssetUrl(body.logoSvg, 120000);
   const faviconUrl = cleanAssetUrl(body.faviconUrl, 500);
@@ -50,6 +51,7 @@ export async function PUT(request: NextRequest) {
 
   const db = updateDb((draft: Settings) => {
     draft.siteName = siteName;
+    draft.qrIssuer = qrIssuer;
     draft.logoText = logoText;
     draft.logoSvg = logoSvg;
     draft.faviconUrl = faviconUrl;

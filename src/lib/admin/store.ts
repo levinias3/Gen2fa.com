@@ -18,6 +18,7 @@ export type SeoSettings = {
 
 export type Settings = {
   siteName: string;
+  qrIssuer: string; // Name saved in authenticator apps when scanning the QR
   logoText: string;
   logoSvg: string; // inline SVG markup or data URL; empty = default Genkey QR mark
   faviconUrl: string;
@@ -47,6 +48,7 @@ export type DailyStat = { date: string; visitors: number; views: number };
 
 const DEFAULT_SETTINGS: Settings = {
   siteName: "Genkey",
+  qrIssuer: "Gen2fa.com",
   logoText: "Genkey",
   logoSvg: "",
   faviconUrl: "",

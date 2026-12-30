@@ -5,11 +5,11 @@ import HomeClient from "./home-client";
 export const dynamic = "force-dynamic";
 
 export default function Home() {
-  const { siteName, logoText, logoSvg } = publicSettings();
+  const { siteName, logoText, logoSvg, qrIssuer } = publicSettings();
   return (
     <>
       <TrackVisit />
-      <HomeClient siteName={siteName} logoText={logoText} logoSvg={logoSvg} />
+      <HomeClient siteName={siteName} logoText={logoText} logoSvg={logoSvg} qrIssuer={qrIssuer} />
     </>
   );
 }

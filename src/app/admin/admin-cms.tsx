@@ -15,6 +15,7 @@ type SeoSettings = {
 
 type Settings = {
   siteName: string;
+  qrIssuer: string;
   logoText: string;
   logoSvg: string;
   faviconUrl: string;
@@ -42,6 +43,7 @@ type Range = "today" | "7days" | "30days" | "90days";
 
 const DEFAULT_SETTINGS: Settings = {
   siteName: "Genkey",
+  qrIssuer: "Gen2fa.com",
   logoText: "Genkey",
   logoSvg: "",
   faviconUrl: "",
@@ -355,12 +357,17 @@ export default function AdminCms() {
               {section === "branding" ? (
                 <>
                   <div className="adm-card">
-                    <div className="adm-card__head"><h2>Thông tin thương hiệu</h2><p>Tên website được dùng làm issuer trong mã QR otpauth://</p></div>
+                    <div className="adm-card__head"><h2>Thông tin thương hiệu</h2><p>Cấu hình tên hiển thị và tên lưu khi quét mã QR vào ứng dụng xác thực</p></div>
                     <div className="adm-form">
                       <div className="adm-field">
                         <label>Tên website <span className="adm-req">Bắt buộc</span></label>
                         <input value={settings.siteName} onChange={e => setSettings(s => ({ ...s, siteName: e.target.value }))} placeholder="Genkey" />
-                        <small>Hiển thị ở tiêu đề thẻ mã, thanh trên cùng và làm issuer của QR.</small>
+                        <small>Hiển thị ở thanh trên cùng và tiêu đề SEO.</small>
+                      </div>
+                      <div className="adm-field">
+                        <label>Tên tài khoản khi quét QR (Issuer)</label>
+                        <input value={settings.qrIssuer} onChange={e => setSettings(s => ({ ...s, qrIssuer: e.target.value }))} placeholder="Gen2fa.com" />
+                        <small>Đây là tên sẽ hiện trong Google Authenticator / Authy sau khi quét QR. Mặc định: Gen2fa.com.</small>
                       </div>
                       <div className="adm-field">
                         <label>Chữ hiển thị cạnh Logo</label>
