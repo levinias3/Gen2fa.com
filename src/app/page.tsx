@@ -171,12 +171,47 @@ export default function Home() {
 
   const copyCode = async () => {
     if (!code) return;
+    const value = code.code;
+    let copied = false;
+
+    // Modern Clipboard API (needs focus/permission); fall back to execCommand for embedded webviews.
     try {
-      await navigator.clipboard.writeText(code.code);
-      toast("Đã sao chép mã");
+      await navigator.clipboard.writeText(value);
+      copied = true;
     } catch {
-      toast("Trình duyệt không cho phép sao chép ở đây");
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = value;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        copied = document.execCommand("copy");
+        ta.remove();
+      } catch {}
     }
+
+    if (copied) {
+      toast(`Đã sao chép mã ${formatCode(value)}`);
+    } else {
+      selectCode();
+      toast(`Đã bôi đen mã ${formatCode(value)} — nhấn Ctrl+C để sao chép`);
+    }
+  };
+
+  const selectCode = () => {
+    const node = document.querySelector<HTMLOutputElement>("#code-value");
+    if (!node) return;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    node.focus();
   };
 
   const downloadQr = () => {
@@ -290,6 +325,7 @@ export default function Home() {
                   <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="1.6" stroke="currentColor" strokeWidth="1.6" /><path d="M13 7V4.6A1.6 1.6 0 0 0 11.4 3h-6.8A1.6 1.6 0 0 0 3 4.6v6.8A1.6 1.6 0 0 0 4.6 13H7" stroke="currentColor" strokeWidth="1.6" /></svg>
                   Sao chép mã
                 </button>
+                <button className="btn btn--soft" onClick={selectCode} disabled={!code} type="button">Chọn mã</button>
               </div>
             </section>
 
