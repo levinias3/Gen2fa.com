@@ -23,7 +23,7 @@ export default function LoginForm() {
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Đăng nhập thất bại");
-        window.location.href = "/admin";
+        window.location.href = "/IO5C4PCYSEKL6YVD6MF6LRKOCT3R47CP";
       } catch (error) {
         if (err) err.textContent = error instanceof Error ? error.message : "Đăng nhập thất bại";
         if (btn) { btn.disabled = false; btn.textContent = "Đăng nhập"; }

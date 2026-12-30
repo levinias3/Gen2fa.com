@@ -2,13 +2,14 @@ import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { readDb, verifyPassword } from "./store";
 
-const COOKIE = "genkey.admin.session";
+const SECRET = "IO5C4PCYSEKL6YVD6MF6LRKOCT3R47CP";
+const COOKIE = `genkey.${SECRET}.session`;
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 type SessionPayload = { username: string; exp: number; sig: string };
 
 function secret() {
-  return process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD || "genkey-local-admin-secret-change-me";
+  return process.env.ADMIN_SESSION_SECRET || `${SECRET}-genkey-session-signing-key`;
 }
 
 function sign(data: string) {

@@ -92,7 +92,7 @@ export default function AdminCms() {
 
   const loadSettings = useCallback(async () => {
     const res = await fetch("/api/admin/settings", { cache: "no-store" });
-    if (res.status === 401) { window.location.href = "/admin/login"; return; }
+    if (res.status === 401) { window.location.href = "/IO5C4PCYSEKL6YVD6MF6LRKOCT3R47CP/login"; return; }
     if (!res.ok) return;
     const data = await res.json();
     setSettings(data.settings);
@@ -106,7 +106,7 @@ export default function AdminCms() {
 
   const loadAnalytics = useCallback(async (r: Range) => {
     const res = await fetch(`/api/admin/analytics?range=${r}`, { cache: "no-store" });
-    if (res.status === 401) { window.location.href = "/admin/login"; return; }
+    if (res.status === 401) { window.location.href = "/IO5C4PCYSEKL6YVD6MF6LRKOCT3R47CP/login"; return; }
     if (!res.ok) return;
     setAnalytics(await res.json());
   }, []);
@@ -166,7 +166,7 @@ export default function AdminCms() {
 
   async function logout() {
     await fetch("/api/admin/logout", { method: "POST" });
-    window.location.href = "/admin/login";
+    window.location.href = "/IO5C4PCYSEKL6YVD6MF6LRKOCT3R47CP/login";
   }
 
   const updateSeo = (key: keyof SeoSettings, value: string) =>
