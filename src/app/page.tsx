@@ -325,7 +325,6 @@ export default function Home() {
                   <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="1.6" stroke="currentColor" strokeWidth="1.6" /><path d="M13 7V4.6A1.6 1.6 0 0 0 11.4 3h-6.8A1.6 1.6 0 0 0 3 4.6v6.8A1.6 1.6 0 0 0 4.6 13H7" stroke="currentColor" strokeWidth="1.6" /></svg>
                   Sao chép mã
                 </button>
-                <button className="btn btn--soft" onClick={selectCode} disabled={!code} type="button">Chọn mã</button>
               </div>
             </section>
 
