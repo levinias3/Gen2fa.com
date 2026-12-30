@@ -268,21 +268,8 @@ button { cursor: pointer; }
   box-shadow: var(--shadow-card);
   margin-bottom: 18px;
 }
-.code-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
-.code-card__identity { display: flex; align-items: center; gap: 13px; }
-.code-card__avatar {
-  width: 46px; height: 46px;
-  border-radius: 13px;
-  display: grid; place-items: center;
-  font: 700 15px/1 var(--font-head);
-  background: var(--tint, #e9f1ff);
-  color: var(--ink);
-}
-.code-card__identity h2 { margin: 0; font: 700 18px/1.25 var(--font-head); letter-spacing: -0.02em; }
-.code-card__identity p { margin: 2px 0 0; color: var(--ink-soft); font-size: 12px; }
-
 .code-display {
-  margin: 22px 0;
+  margin: 0 0 18px;
   padding: 22px 24px;
   border-radius: 14px;
   background: linear-gradient(110deg, #f4f8ff 0%, #f8fbff 60%, #fff9ef 100%);

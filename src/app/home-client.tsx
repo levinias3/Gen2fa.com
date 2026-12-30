@@ -290,16 +290,6 @@ export default function HomeClient({ siteName, logoText, logoSvg }: { siteName: 
             </section>
 
             <section className="code-card" aria-label="Mã xác thực">
-              <div className="code-card__top">
-                <div className="code-card__identity">
-                  <div className="code-card__avatar" id="card-avatar">GK</div>
-                  <div>
-                    <h2 id="card-issuer">{siteName}</h2>
-                    <p id="card-account">Chỉ trên thiết bị này</p>
-                  </div>
-                </div>
-              </div>
-
               <div className={`code-display${code ? " is-fresh" : ""}${expiring ? " is-expiring" : ""}`} id="code-display">
                 {code && (
                   <div className="code-display__label">

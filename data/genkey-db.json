@@ -1,8 +1,8 @@
 {
   "siteName": "Genkey",
   "logoText": "Genkey",
-  "logoSvg": "",
-  "faviconUrl": "",
+  "logoSvg": "/api/uploads/logo-de76b67a6bc1810a.png",
+  "faviconUrl": "/api/uploads/logo-de76b67a6bc1810a.png",
   "primaryColor": "#2e7cf6",
   "seo": {
     "metaTitle": "Genkey — Mã xác thực 2FA & QR otpauth",
@@ -172,6 +172,28 @@
       "browser": "Chrome",
       "device": "Desktop",
       "ipHash": "ccf8e86f6ecad6e6",
+      "isBot": false
+    },
+    {
+      "id": "0df08068-f51b-4d78-9a36-2a693ceb4247",
+      "time": "2026-12-30T17:39:28.808Z",
+      "path": "/",
+      "referrer": "",
+      "country": "VN",
+      "browser": "Chrome",
+      "device": "Desktop",
+      "ipHash": "a095033ac1358235",
+      "isBot": false
+    },
+    {
+      "id": "67039e5d-afd4-4565-83a9-da44f399d1e3",
+      "time": "2026-12-30T17:39:30.488Z",
+      "path": "/",
+      "referrer": "",
+      "country": "VN",
+      "browser": "Chrome",
+      "device": "Desktop",
+      "ipHash": "a095033ac1358235",
       "isBot": false
     }
   ]
