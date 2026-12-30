@@ -333,7 +333,7 @@ export default function HomeClient({ siteName, logoText, logoSvg, qrIssuer }: { 
               </div>
               <div className="meta-card__body">
                 <dl className="meta-grid" id="meta-grid">
-                  <div><dt>Tài khoản</dt><dd>Chỉ trên thiết bị này</dd></div>
+                  <div><dt>Tài khoản</dt><dd className="is-mono">{qrIssuer}</dd></div>
                   <div><dt>Key</dt><dd className="is-mono">{secret ? secret.replace(/(.{4})/g, "$1 ").trim() : "—"}</dd></div>
                 </dl>
                 <div className="qr-panel" aria-label="Mã QR để quét bằng điện thoại">
